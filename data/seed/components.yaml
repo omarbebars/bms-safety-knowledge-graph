@@ -1,0 +1,25 @@
+components:
+  - {id: CMP-AFE, name: Cell voltage monitor (analog front end), kind: HW, description: Measures every cell voltage and reports it to the BMS controller.}
+  - {id: CMP-TEMP, name: Temperature sensing (NTC chain), kind: HW, description: NTC thermistors on modules, read through an ADC multiplexer.}
+  - {id: CMP-CURR, name: Current sensor (shunt), kind: HW, description: Shunt resistor with amplifier measuring pack current.}
+  - {id: CMP-CONT, name: Contactor driver, kind: HW, description: Drives the main positive and negative contactors and reads their feedback.}
+  - {id: CMP-BAL, name: Passive balancing circuit, kind: HW, description: Bleed resistors with MOSFET switches per cell.}
+  - {id: CMP-COOL, name: Cooling control, kind: HW, description: Coolant pump and valve control for the pack cooling loop.}
+  - {id: CMP-CELL, name: Battery cells, kind: HW, description: The cells themselves. Used for cell-level failure modes.}
+  - {id: CMP-SOC, name: SOC estimator, kind: SW, description: Coulomb counting with capacity update and OCV plausibility.}
+  - {id: CMP-FM, name: Fault manager, kind: SW, description: Collects diagnostics, latches faults, selects the safe state.}
+  - {id: CMP-COM, name: CAN interface, kind: SW, description: Sends BMS status to the vehicle and receives commands.}
+
+sensors:
+  - {id: SEN-V, quantity: voltage, unit: V, monitors: CMP-AFE}
+  - {id: SEN-T, quantity: temperature, unit: degC, monitors: CMP-TEMP}
+  - {id: SEN-I, quantity: current, unit: A, monitors: CMP-CURR}
+
+code_modules:
+  - {path: src/bdt/bms_sim/cell_monitor.py, name: cell_monitor}
+  - {path: src/bdt/bms_sim/temperature.py, name: temperature}
+  - {path: src/bdt/bms_sim/current.py, name: current}
+  - {path: src/bdt/bms_sim/soc.py, name: soc}
+  - {path: src/bdt/bms_sim/balancing.py, name: balancing}
+  - {path: src/bdt/bms_sim/contactor.py, name: contactor}
+  - {path: src/bdt/bms_sim/fault_manager.py, name: fault_manager}

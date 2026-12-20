@@ -1,0 +1,60 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 462" width="1080" height="462" role="img" aria-labelledby="title desc">
+  <title id="title">Temperature monitoring from safety goal to test results</title>
+  <desc id="desc">A low sensor reading threatens thermal safety. A plausibility check under REQ-022 passes two tests and misses the drop from 40 to 25 degrees Celsius.</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#24354a"/></pattern>
+    <radialGradient id="halo"><stop stop-color="#104c54"/><stop offset="1" stop-color="#0b1525"/></radialGradient>
+    <style>
+      text{font-family:Arial,sans-serif;fill:#edf5ff;font-size:21px;font-weight:bold}
+      .tag{font: bold 15px monospace;letter-spacing:1px;fill:#afc2d9}
+      .note{font:17px Arial,sans-serif;fill:#c0d0e5}
+      .pass{fill:#63ebbf}.fail{fill:#ff9187}.gold{fill:#ffce76}
+    </style>
+  </defs>
+  <rect width="1080" height="462" rx="20" fill="#0b1525"/>
+  <rect width="1080" height="462" rx="20" fill="url(#grid)"/>
+  <text class="tag" x="36" y="43">01  /  SAFETY ANALYSIS</text>
+  <text class="tag" x="411" y="43">02  /  REQUIREMENT</text>
+  <text class="tag" x="737" y="43">03  /  SIMULATION TESTS</text>
+  <path d="M36 62H1044" stroke="#324258"/>
+  <g fill="none" stroke-width="3">
+    <path d="M59 120V383H280Q327 383 359 331L420 254" stroke="#8ca7d6"/>
+    <path d="M585 254C683 254 645 122 735 122M585 254H735" stroke="#47c8af"/>
+    <path d="M585 254C683 254 645 386 735 386" stroke="#ff8178"/>
+  </g>
+  <g stroke="#0b1525" stroke-width="6">
+    <circle cx="59" cy="120" r="15" fill="#a5baff"/>
+    <circle cx="59" cy="254" r="15" fill="#ffce76"/>
+    <circle cx="59" cy="383" r="15" fill="#82c5ff"/>
+  </g>
+  <text x="90" y="113" class="tag">SG-3  /  SAFETY GOAL</text>
+  <text x="90" y="142">Prevent overheating</text>
+  <text x="90" y="218" class="tag gold">FM-04  /  FAILURE MODE</text>
+  <text x="90" y="248">Temperature sensor</text>
+  <text x="90" y="274">reads too low</text>
+  <text x="90" y="331" class="tag">DM-04  /  DETECTION</text>
+  <text x="90" y="360">Plausibility check</text>
+  <circle cx="503" cy="254" r="114" fill="none" stroke="#27666b" stroke-dasharray="3 7" stroke-width="2"/>
+  <circle cx="503" cy="254" r="101" fill="url(#halo)" stroke="#59e3d3" stroke-width="3"/>
+  <g text-anchor="middle">
+    <text x="503" y="210" class="tag pass">REQ-022</text>
+    <text x="503" y="254" style="font-size:29px">ΔT &gt; 10 K</text>
+    <text x="503" y="284" class="note">Flag the gap</text>
+    <text x="503" y="306" class="note">either way</text>
+  </g>
+  <g fill="#102b30" stroke="#34796b">
+    <rect x="726" y="80" width="318" height="90" rx="14"/>
+    <rect x="726" y="209" width="318" height="90" rx="14"/>
+    <rect x="726" y="341" width="318" height="90" rx="14" fill="#351f2b" stroke="#bc636a"/>
+  </g>
+  <g stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M747 143h14l32-38h12M747 267h14l32-14h12" stroke="#63ebbf"/>
+    <path d="M747 365h14l32 38h12" stroke="#ff9187"/>
+  </g>
+  <text x="825" y="116">25 → 40 °C</text>
+  <text x="825" y="145" class="tag pass">PASS · FLAGGED</text>
+  <text x="825" y="245">25 → 30 °C</text>
+  <text x="825" y="274" class="tag pass">PASS · NO ALERT</text>
+  <text x="825" y="377">40 → 25 °C</text>
+  <text x="825" y="406" class="tag fail">FAIL · MISSED DROP</text>
+</svg>

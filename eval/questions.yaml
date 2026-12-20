@@ -1,0 +1,947 @@
+- id: Q01
+  category: lookup
+  hops: 0
+  kind: text
+  question: What does requirement REQ-004 say?
+  gold_cypher: MATCH (q:Requirement {id:'REQ-004'}) RETURN q.text AS value
+  gold_answer: The BMS shall detect any cell voltage above 4.25 V within 100 ms, using a debounce of 3 consecutive samples at a 10 ms sample period.
+  paraphrase_of: null
+- id: Q02
+  category: lookup
+  hops: 0
+  kind: text
+  question: What does requirement REQ-014 say?
+  gold_cypher: MATCH (q:Requirement {id:'REQ-014'}) RETURN q.text AS value
+  gold_answer: The BMS shall flag an overcurrent when the absolute pack current exceeds 300 A for more than 50 ms.
+  paraphrase_of: null
+- id: Q03
+  category: lookup
+  hops: 0
+  kind: text
+  question: What does requirement REQ-022 say?
+  gold_cypher: MATCH (q:Requirement {id:'REQ-022'}) RETURN q.text AS value
+  gold_answer: The temperature plausibility check shall flag any two adjacent sensors differing by more than 10 K.
+  paraphrase_of: null
+- id: Q04
+  category: lookup
+  hops: 0
+  kind: text
+  question: What does requirement REQ-029 say?
+  gold_cypher: MATCH (q:Requirement {id:'REQ-029'}) RETURN q.text AS value
+  gold_answer: SOC estimation error shall stay below 5 % over a full discharge cycle.
+  paraphrase_of: null
+- id: Q05
+  category: lookup
+  hops: 0
+  kind: value
+  question: What is the ASIL of safety goal SG-1?
+  gold_cypher: MATCH (g:SafetyGoal {id:'SG-1'}) RETURN g.asil AS value
+  gold_answer: C
+  paraphrase_of: null
+- id: Q06
+  category: lookup
+  hops: 0
+  kind: value
+  question: What is the ASIL of safety goal SG-3?
+  gold_cypher: MATCH (g:SafetyGoal {id:'SG-3'}) RETURN g.asil AS value
+  gold_answer: B
+  paraphrase_of: null
+- id: Q07
+  category: lookup
+  hops: 0
+  kind: value
+  question: What is the safe state of SG-4?
+  gold_cypher: MATCH (g:SafetyGoal {id:'SG-4'}) RETURN g.safe_state AS value
+  gold_answer: Warn driver and limit power
+  paraphrase_of: null
+- id: Q08
+  category: lookup
+  hops: 0
+  kind: value
+  question: What is the RPN of failure mode FM-08?
+  gold_cypher: MATCH (f:FailureMode {id:'FM-08'}) RETURN f.rpn AS value
+  gold_answer: 80
+  paraphrase_of: null
+- id: Q09
+  category: lookup
+  hops: 0
+  kind: value
+  question: What is the RPN of failure mode FM-16?
+  gold_cypher: MATCH (f:FailureMode {id:'FM-16'}) RETURN f.rpn AS value
+  gold_answer: 180
+  paraphrase_of: null
+- id: Q10
+  category: lookup
+  hops: 0
+  kind: value
+  question: How many requirements are in the graph?
+  gold_cypher: MATCH (q:Requirement) RETURN count(q) AS value
+  gold_answer: 32
+  paraphrase_of: null
+- id: Q11
+  category: lookup
+  hops: 0
+  kind: value
+  question: How many failure modes are in the FMEA?
+  gold_cypher: MATCH (f:FailureMode) RETURN count(f) AS value
+  gold_answer: 20
+  paraphrase_of: null
+- id: Q12
+  category: lookup
+  hops: 1
+  kind: value
+  question: What is the fault tolerant time interval of the safety goal violated by FM-07?
+  gold_cypher: MATCH (:FailureMode {id:'FM-07'})-[:VIOLATES]->(g:SafetyGoal) RETURN g.ftti_ms AS value
+  gold_answer: 100
+  paraphrase_of: null
+- id: Q13
+  category: coverage
+  hops: 1
+  kind: ids
+  question: Which failure modes have no detection measure?
+  gold_cypher: MATCH (f:FailureMode) WHERE NOT EXISTS { (:DetectionMeasure)-[:MITIGATES]->(f) } RETURN f.id AS id
+  gold_answer: &id001
+  - FM-10
+  - FM-16
+  paraphrase_of: null
+- id: Q14
+  category: coverage
+  hops: 1
+  kind: ids
+  question: Which ASIL B or higher requirements that need simulation tests have no test case?
+  gold_cypher: MATCH (q:Requirement) WHERE q.asil IN ['B','C','D'] AND q.verification='sim_test' AND NOT EXISTS { (q)-[:VERIFIED_BY]->(:TestCase) } RETURN q.id AS id
+  gold_answer: &id011
+  - REQ-011
+  - REQ-015
+  - REQ-023
+  paraphrase_of: null
+- id: Q15
+  category: coverage
+  hops: 2
+  kind: ids
+  question: Which ASIL B or higher requirements have no passing test on the latest run?
+  gold_cypher: MATCH (q:Requirement) WHERE q.asil IN ['B','C','D'] AND q.verification='sim_test' AND NOT EXISTS { (q)-[:VERIFIED_BY]->(:TestCase)-[:HAS_RUN]->(:TestRun {latest:true, status:'passed'}) } RETURN q.id AS id
+  gold_answer:
+  - REQ-011
+  - REQ-015
+  - REQ-023
+  paraphrase_of: null
+- id: Q16
+  category: coverage
+  hops: 2
+  kind: ids
+  question: Which test cases fail on their latest run?
+  gold_cypher: MATCH (t:TestCase)-[:HAS_RUN]->(r:TestRun {latest:true, status:'failed'}) RETURN t.id AS id
+  gold_answer: &id002
+  - tests/bms/test_fault_manager.py::test_fault_stays_latched_after_condition_clears
+  - tests/bms/test_temperature.py::test_adjacent_sensor_much_colder_is_flagged
+  paraphrase_of: null
+- id: Q17
+  category: coverage
+  hops: 2
+  kind: ids
+  question: Which requirements are verified by a test that fails on the latest run?
+  gold_cypher: MATCH (q:Requirement)-[:VERIFIED_BY]->(:TestCase)-[:HAS_RUN]->(r:TestRun {latest:true, status:'failed'}) RETURN DISTINCT q.id AS id
+  gold_answer:
+  - REQ-009
+  - REQ-022
+  paraphrase_of: null
+- id: Q18
+  category: coverage
+  hops: 1
+  kind: ids
+  question: Which software requirements are not implemented in any code module?
+  gold_cypher: MATCH (q:Requirement) WHERE q.type IN ['SWR','TSR'] AND NOT EXISTS { (q)-[:IMPLEMENTED_IN]->(:CodeModule) } RETURN q.id AS id
+  gold_answer: &id006
+  - REQ-032
+  paraphrase_of: null
+- id: Q19
+  category: coverage
+  hops: 1
+  kind: ids
+  question: Which failure modes with severity 9 or higher have no detection measure?
+  gold_cypher: MATCH (f:FailureMode) WHERE f.severity>=9 AND NOT EXISTS { (:DetectionMeasure)-[:MITIGATES]->(f) } RETURN f.id AS id
+  gold_answer:
+  - FM-16
+  paraphrase_of: null
+- id: Q20
+  category: coverage
+  hops: 2
+  kind: ids
+  question: Which tests verify requirement REQ-009?
+  gold_cypher: MATCH (:Requirement {id:'REQ-009'})-[:VERIFIED_BY]->(t:TestCase) RETURN t.id AS id
+  gold_answer: &id008
+  - tests/bms/test_fault_manager.py::test_fault_is_latched_while_condition_persists
+  - tests/bms/test_fault_manager.py::test_fault_stays_latched_after_condition_clears
+  - tests/bms/test_fault_manager.py::test_service_reset_clears_latch
+  paraphrase_of: null
+- id: Q21
+  category: coverage
+  hops: 2
+  kind: ids
+  question: Which requirements are implemented in the code module cell_monitor?
+  gold_cypher: MATCH (q:Requirement)-[:IMPLEMENTED_IN]->(:CodeModule {name:'cell_monitor'}) RETURN q.id AS id
+  gold_answer:
+  - REQ-004
+  - REQ-006
+  - REQ-007
+  paraphrase_of: null
+- id: Q22
+  category: coverage
+  hops: 2
+  kind: ids
+  question: Which tests exercise the code module temperature?
+  gold_cypher: MATCH (t:TestCase)-[:TESTS]->(:CodeModule {name:'temperature'}) RETURN t.id AS id
+  gold_answer:
+  - tests/bms/test_temperature.py::test_adjacent_sensor_much_colder_is_flagged
+  - tests/bms/test_temperature.py::test_adjacent_sensor_much_warmer_is_flagged
+  - tests/bms/test_temperature.py::test_cooling_requested_above_40c
+  - tests/bms/test_temperature.py::test_derate_above_55c
+  - tests/bms/test_temperature.py::test_open_contactors_above_65c
+  - tests/bms/test_temperature.py::test_small_difference_is_plausible
+  paraphrase_of: null
+- id: Q23
+  category: coverage
+  hops: 1
+  kind: ids
+  question: Which ASIL C requirements have no test case and need simulation tests?
+  gold_cypher: MATCH (q:Requirement {asil:'C', verification:'sim_test'}) WHERE NOT EXISTS { (q)-[:VERIFIED_BY]->(:TestCase) } RETURN q.id AS id
+  gold_answer:
+  - REQ-011
+  - REQ-015
+  paraphrase_of: null
+- id: Q24
+  category: coverage
+  hops: 1
+  kind: value
+  question: How many requirements need simulation tests but have no test case?
+  gold_cypher: MATCH (q:Requirement {verification:'sim_test'}) WHERE NOT EXISTS { (q)-[:VERIFIED_BY]->(:TestCase) } RETURN count(q) AS value
+  gold_answer: 4
+  paraphrase_of: null
+- id: Q25
+  category: impact
+  hops: 2
+  kind: ids
+  question: Which safety goals can be violated by failure modes of component CMP-AFE?
+  gold_cypher: MATCH (:Component {id:'CMP-AFE'})-[:HAS_FAILURE_MODE]->(:FailureMode)-[:VIOLATES]->(g:SafetyGoal) RETURN DISTINCT g.id AS id
+  gold_answer:
+  - SG-1
+  paraphrase_of: null
+- id: Q26
+  category: impact
+  hops: 2
+  kind: ids
+  question: Which safety goals can be violated by failure modes of component CMP-CURR?
+  gold_cypher: MATCH (:Component {id:'CMP-CURR'})-[:HAS_FAILURE_MODE]->(:FailureMode)-[:VIOLATES]->(g:SafetyGoal) RETURN DISTINCT g.id AS id
+  gold_answer: &id005
+  - SG-2
+  - SG-4
+  paraphrase_of: null
+- id: Q27
+  category: impact
+  hops: 2
+  kind: ids
+  question: Which safety goals can be violated by failure modes of component CMP-CONT?
+  gold_cypher: MATCH (:Component {id:'CMP-CONT'})-[:HAS_FAILURE_MODE]->(:FailureMode)-[:VIOLATES]->(g:SafetyGoal) RETURN DISTINCT g.id AS id
+  gold_answer:
+  - SG-1
+  - SG-2
+  paraphrase_of: null
+- id: Q28
+  category: impact
+  hops: 2
+  kind: ids
+  question: Which safety goals can be violated by failure modes of component CMP-CELL?
+  gold_cypher: MATCH (:Component {id:'CMP-CELL'})-[:HAS_FAILURE_MODE]->(:FailureMode)-[:VIOLATES]->(g:SafetyGoal) RETURN DISTINCT g.id AS id
+  gold_answer:
+  - SG-2
+  - SG-3
+  - SG-4
+  paraphrase_of: null
+- id: Q29
+  category: impact
+  hops: 2
+  kind: ids
+  question: Which failure modes violate safety goal SG-1?
+  gold_cypher: MATCH (f:FailureMode)-[:VIOLATES]->(:SafetyGoal {id:'SG-1'}) RETURN f.id AS id
+  gold_answer:
+  - FM-01
+  - FM-02
+  - FM-03
+  - FM-08
+  - FM-14
+  - FM-18
+  paraphrase_of: null
+- id: Q30
+  category: impact
+  hops: 2
+  kind: ids
+  question: Which failure modes violate safety goal SG-2?
+  gold_cypher: MATCH (f:FailureMode)-[:VIOLATES]->(:SafetyGoal {id:'SG-2'}) RETURN f.id AS id
+  gold_answer: &id004
+  - FM-06
+  - FM-07
+  - FM-08
+  - FM-14
+  - FM-16
+  - FM-19
+  paraphrase_of: null
+- id: Q31
+  category: impact
+  hops: 2
+  kind: ids
+  question: Which failure modes violate safety goal SG-3?
+  gold_cypher: MATCH (f:FailureMode)-[:VIOLATES]->(:SafetyGoal {id:'SG-3'}) RETURN f.id AS id
+  gold_answer:
+  - FM-04
+  - FM-05
+  - FM-10
+  - FM-11
+  - FM-14
+  - FM-16
+  - FM-17
+  paraphrase_of: null
+- id: Q32
+  category: impact
+  hops: 2
+  kind: ids
+  question: Which failure modes violate safety goal SG-4?
+  gold_cypher: MATCH (f:FailureMode)-[:VIOLATES]->(:SafetyGoal {id:'SG-4'}) RETURN f.id AS id
+  gold_answer:
+  - FM-06
+  - FM-12
+  - FM-13
+  - FM-15
+  - FM-17
+  - FM-20
+  paraphrase_of: null
+- id: Q33
+  category: impact
+  hops: 4
+  kind: ids
+  question: Which test cases verify requirements that trace back to safety goal SG-1?
+  gold_cypher: MATCH (:SafetyGoal {id:'SG-1'})-[:REFINED_INTO*1..4]->(q:Requirement)-[:VERIFIED_BY]->(t:TestCase) RETURN DISTINCT t.id AS id
+  gold_answer: &id010
+  - tests/bms/test_cell_monitor.py::test_exactly_at_limit_is_not_overvoltage
+  - tests/bms/test_cell_monitor.py::test_flat_signal_at_rest_is_not_frozen
+  - tests/bms/test_cell_monitor.py::test_frozen_channel_under_load_is_flagged
+  - tests/bms/test_cell_monitor.py::test_moving_channel_is_not_frozen
+  - tests/bms/test_cell_monitor.py::test_normal_voltage_is_not_open_wire
+  - tests/bms/test_cell_monitor.py::test_open_wire_values_are_flagged[0.0]
+  - tests/bms/test_cell_monitor.py::test_open_wire_values_are_flagged[0.3]
+  - tests/bms/test_cell_monitor.py::test_open_wire_values_are_flagged[5.2]
+  - tests/bms/test_cell_monitor.py::test_overvoltage_detected_within_100ms
+  - tests/bms/test_cell_monitor.py::test_single_noisy_sample_is_not_overvoltage
+  - tests/bms/test_current_soc_misc.py::test_contactor_opens_within_200ms
+  - tests/bms/test_fault_manager.py::test_fault_is_latched_while_condition_persists
+  - tests/bms/test_fault_manager.py::test_fault_stays_latched_after_condition_clears
+  - tests/bms/test_fault_manager.py::test_service_reset_clears_latch
+  paraphrase_of: null
+- id: Q34
+  category: impact
+  hops: 4
+  kind: ids
+  question: Which test cases verify requirements that trace back to safety goal SG-3?
+  gold_cypher: MATCH (:SafetyGoal {id:'SG-3'})-[:REFINED_INTO*1..4]->(q:Requirement)-[:VERIFIED_BY]->(t:TestCase) RETURN DISTINCT t.id AS id
+  gold_answer:
+  - tests/bms/test_current_soc_misc.py::test_hot_cell_is_not_balanced
+  - tests/bms/test_temperature.py::test_adjacent_sensor_much_colder_is_flagged
+  - tests/bms/test_temperature.py::test_adjacent_sensor_much_warmer_is_flagged
+  - tests/bms/test_temperature.py::test_cooling_requested_above_40c
+  - tests/bms/test_temperature.py::test_derate_above_55c
+  - tests/bms/test_temperature.py::test_open_contactors_above_65c
+  - tests/bms/test_temperature.py::test_small_difference_is_plausible
+  paraphrase_of: null
+- id: Q35
+  category: impact
+  hops: 3
+  kind: ids
+  question: Which requirements trace to the safety goals violated by failure mode FM-04?
+  gold_cypher: MATCH (:FailureMode {id:'FM-04'})-[:VIOLATES]->(:SafetyGoal)-[:REFINED_INTO*1..4]->(q:Requirement) RETURN DISTINCT q.id AS id
+  gold_answer:
+  - REQ-018
+  - REQ-019
+  - REQ-020
+  - REQ-021
+  - REQ-022
+  - REQ-023
+  - REQ-024
+  - REQ-025
+  - REQ-026
+  paraphrase_of: null
+- id: Q36
+  category: impact
+  hops: 3
+  kind: ids
+  question: Which components have failure modes that violate safety goal SG-4?
+  gold_cypher: MATCH (c:Component)-[:HAS_FAILURE_MODE]->(:FailureMode)-[:VIOLATES]->(:SafetyGoal {id:'SG-4'}) RETURN DISTINCT c.id AS id
+  gold_answer:
+  - CMP-CELL
+  - CMP-COM
+  - CMP-CURR
+  - CMP-SOC
+  paraphrase_of: null
+- id: Q37
+  category: impact
+  hops: 3
+  kind: ids
+  question: Which detection measures mitigate failure modes that violate safety goal SG-2?
+  gold_cypher: MATCH (d:DetectionMeasure)-[:MITIGATES]->(:FailureMode)-[:VIOLATES]->(:SafetyGoal {id:'SG-2'}) RETURN DISTINCT d.id AS id
+  gold_answer:
+  - DM-06
+  - DM-07
+  - DM-08
+  - DM-09
+  paraphrase_of: null
+- id: Q38
+  category: impact
+  hops: 2
+  kind: ids
+  question: Which hazards are mitigated by safety goal SG-3?
+  gold_cypher: MATCH (h:Hazard)-[:MITIGATED_BY]->(:SafetyGoal {id:'SG-3'}) RETURN h.id AS id
+  gold_answer:
+  - HZ-5
+  - HZ-6
+  paraphrase_of: null
+- id: Q39
+  category: impact
+  hops: 4
+  kind: ids
+  question: Which tests verify requirements specifying detection measures for failure mode FM-01?
+  gold_cypher: MATCH (:DetectionMeasure)-[:MITIGATES]->(:FailureMode {id:'FM-01'}) WITH 1 AS x MATCH (d:DetectionMeasure)-[:MITIGATES]->(:FailureMode {id:'FM-01'}), (d)-[:SPECIFIED_BY]->(:Requirement)-[:VERIFIED_BY]->(t:TestCase)
+    RETURN DISTINCT t.id AS id
+  gold_answer:
+  - tests/bms/test_cell_monitor.py::test_flat_signal_at_rest_is_not_frozen
+  - tests/bms/test_cell_monitor.py::test_frozen_channel_under_load_is_flagged
+  - tests/bms/test_cell_monitor.py::test_moving_channel_is_not_frozen
+  paraphrase_of: null
+- id: Q40
+  category: fmea
+  hops: 1
+  kind: ids
+  question: What are the 5 failure modes with the highest RPN?
+  gold_cypher: MATCH (f:FailureMode) RETURN f.id AS id ORDER BY f.rpn DESC, f.id LIMIT 5
+  gold_answer: &id003
+  - FM-02
+  - FM-04
+  - FM-06
+  - FM-12
+  - FM-16
+  paraphrase_of: null
+- id: Q41
+  category: fmea
+  hops: 1
+  kind: ids
+  question: Which failure modes have Action Priority H?
+  gold_cypher: MATCH (f:FailureMode {ap:'H'}) RETURN f.id AS id
+  gold_answer: &id007
+  - FM-02
+  - FM-04
+  - FM-06
+  - FM-16
+  paraphrase_of: null
+- id: Q42
+  category: fmea
+  hops: 1
+  kind: ids
+  question: Which failure modes belong to component CMP-AFE?
+  gold_cypher: MATCH (:Component {id:'CMP-AFE'})-[:HAS_FAILURE_MODE]->(f:FailureMode) RETURN f.id AS id
+  gold_answer: &id009
+  - FM-01
+  - FM-02
+  - FM-03
+  - FM-18
+  paraphrase_of: null
+- id: Q43
+  category: fmea
+  hops: 1
+  kind: ids
+  question: What are the causes of failure mode FM-08?
+  gold_cypher: MATCH (:FailureMode {id:'FM-08'})-[:CAUSED_BY]->(c:Cause) RETURN c.id AS id
+  gold_answer:
+  - CA-08-1
+  - CA-08-2
+  paraphrase_of: null
+- id: Q44
+  category: fmea
+  hops: 1
+  kind: ids
+  question: Which effects at vehicle level does failure mode FM-14 lead to?
+  gold_cypher: MATCH (:FailureMode {id:'FM-14'})-[:LEADS_TO]->(e:Effect {level:'vehicle'}) RETURN e.id AS id
+  gold_answer:
+  - EF-14-1
+  paraphrase_of: null
+- id: Q45
+  category: fmea
+  hops: 1
+  kind: ids
+  question: Which failure modes have severity 10?
+  gold_cypher: MATCH (f:FailureMode {severity:10}) RETURN f.id AS id
+  gold_answer:
+  - FM-08
+  - FM-16
+  paraphrase_of: null
+- id: Q46
+  category: fmea
+  hops: 1
+  kind: ids
+  question: Which detection measures have a diagnostic coverage below 0.8?
+  gold_cypher: MATCH (d:DetectionMeasure) WHERE d.diagnostic_coverage<0.8 RETURN d.id AS id
+  gold_answer:
+  - DM-11
+  - DM-12
+  - DM-13
+  paraphrase_of: null
+- id: Q47
+  category: fmea
+  hops: 1
+  kind: ids
+  question: Which failure modes do not violate any safety goal?
+  gold_cypher: MATCH (f:FailureMode) WHERE NOT EXISTS { (f)-[:VIOLATES]->(:SafetyGoal) } RETURN f.id AS id
+  gold_answer:
+  - FM-09
+  paraphrase_of: null
+- id: Q48
+  category: fmea
+  hops: 2
+  kind: ids
+  question: Which failure modes have Action Priority H and no detection measure?
+  gold_cypher: MATCH (f:FailureMode {ap:'H'}) WHERE NOT EXISTS { (:DetectionMeasure)-[:MITIGATES]->(f) } RETURN f.id AS id
+  gold_answer:
+  - FM-16
+  paraphrase_of: null
+- id: Q49
+  category: fmea
+  hops: 2
+  kind: ids
+  question: Which detection measures mitigate failure mode FM-01 and which requirements specify them?
+  gold_cypher: MATCH (d:DetectionMeasure)-[:MITIGATES]->(:FailureMode {id:'FM-01'}) OPTIONAL MATCH (d)-[:SPECIFIED_BY]->(q:Requirement) RETURN d.id AS id UNION MATCH (d:DetectionMeasure)-[:MITIGATES]->(:FailureMode
+    {id:'FM-01'}), (d)-[:SPECIFIED_BY]->(q:Requirement) RETURN q.id AS id
+  gold_answer:
+  - DM-01
+  - DM-03
+  - REQ-002
+  - REQ-006
+  paraphrase_of: null
+- id: Q50
+  category: fmea
+  hops: 2
+  kind: ids
+  question: Which failure modes violate more than one safety goal?
+  gold_cypher: MATCH (f:FailureMode)-[:VIOLATES]->(g:SafetyGoal) WITH f, count(g) AS n WHERE n>1 RETURN f.id AS id
+  gold_answer:
+  - FM-06
+  - FM-08
+  - FM-14
+  - FM-16
+  - FM-17
+  paraphrase_of: null
+- id: Q51
+  category: fmea
+  hops: 1
+  kind: value
+  question: How many failure modes have Action Priority H?
+  gold_cypher: MATCH (f:FailureMode {ap:'H'}) RETURN count(f) AS value
+  gold_answer: 4
+  paraphrase_of: null
+- id: Q52
+  category: closed_loop
+  hops: 1
+  kind: value
+  question: How many anomalies were detected in pack B0006?
+  gold_cypher: MATCH (a:Anomaly)-[:IN_PACK]->(:BatteryPack {id:'B0006'}) RETURN count(a) AS value
+  gold_answer: 19
+  paraphrase_of: null
+- id: Q53
+  category: closed_loop
+  hops: 2
+  kind: ids
+  question: Which anomalies in pack B0006 match failure mode FM-11 as their best match?
+  gold_cypher: MATCH (a:Anomaly)-[m:MATCHES {rank:1}]->(:FailureMode {id:'FM-11'}), (a)-[:IN_PACK]->(:BatteryPack {id:'B0006'}) RETURN a.id AS id
+  gold_answer:
+  - ANM-018
+  - ANM-020
+  - ANM-025
+  - ANM-027
+  - ANM-028
+  - ANM-032
+  - ANM-033
+  paraphrase_of: null
+- id: Q54
+  category: closed_loop
+  hops: 3
+  kind: ids
+  question: Which safety goals are at risk from the best-matching failure modes of anomalies in pack B0005?
+  gold_cypher: MATCH (a:Anomaly)-[:IN_PACK]->(:BatteryPack {id:'B0005'}), (a)-[:MATCHES {rank:1}]->(:FailureMode)-[:VIOLATES]->(g:SafetyGoal) RETURN DISTINCT g.id AS id
+  gold_answer:
+  - SG-1
+  - SG-2
+  - SG-3
+  - SG-4
+  paraphrase_of: null
+- id: Q55
+  category: closed_loop
+  hops: 2
+  kind: ids
+  question: Which anomalies were observed on the current sensor?
+  gold_cypher: MATCH (a:Anomaly)-[:OBSERVED_ON]->(:Sensor {id:'SEN-I'}) RETURN a.id AS id
+  gold_answer: &id012
+  - ANM-001
+  - ANM-002
+  - ANM-004
+  - ANM-009
+  - ANM-011
+  - ANM-012
+  - ANM-016
+  - ANM-017
+  - ANM-020
+  - ANM-021
+  - ANM-022
+  - ANM-023
+  - ANM-024
+  - ANM-031
+  - ANM-034
+  - ANM-036
+  - ANM-040
+  - ANM-044
+  - ANM-049
+  - ANM-055
+  - ANM-058
+  - ANM-059
+  - ANM-060
+  - ANM-062
+  - ANM-063
+  - ANM-065
+  - ANM-066
+  - ANM-067
+  - ANM-068
+  - ANM-070
+  - ANM-071
+  - ANM-072
+  - ANM-073
+  - ANM-077
+  - ANM-079
+  - ANM-080
+  - ANM-081
+  - ANM-082
+  - ANM-084
+  - ANM-085
+  - ANM-086
+  - ANM-087
+  paraphrase_of: null
+- id: Q56
+  category: closed_loop
+  hops: 2
+  kind: ids
+  question: Which maintenance actions resolved anomalies whose best match is FM-04?
+  gold_cypher: MATCH (m:MaintenanceAction)-[:RESOLVED]->(a:Anomaly)-[:MATCHES {rank:1}]->(:FailureMode {id:'FM-04'}) RETURN m.id AS id
+  gold_answer:
+  - MA-026
+  - MA-046
+  - MA-064
+  paraphrase_of: null
+- id: Q57
+  category: closed_loop
+  hops: 4
+  kind: ids
+  question: Which requirements cover the safety goals at risk from the best-matching failure mode of anomalies in pack B0006 observed on the temperature sensor?
+  gold_cypher: MATCH (a:Anomaly)-[:IN_PACK]->(:BatteryPack {id:'B0006'}), (a)-[:OBSERVED_ON]->(:Sensor {id:'SEN-T'}), (a)-[:MATCHES {rank:1}]->(:FailureMode)-[:VIOLATES]->(:SafetyGoal)-[:REFINED_INTO*1..4]->(q:Requirement)
+    RETURN DISTINCT q.id AS id
+  gold_answer:
+  - REQ-018
+  - REQ-019
+  - REQ-020
+  - REQ-021
+  - REQ-022
+  - REQ-023
+  - REQ-024
+  - REQ-025
+  - REQ-026
+  paraphrase_of: null
+- id: Q58
+  category: closed_loop
+  hops: 4
+  kind: ids
+  question: Which test cases verify requirements covering the safety goals at risk from the best match of anomalies in pack B0007?
+  gold_cypher: MATCH (a:Anomaly)-[:IN_PACK]->(:BatteryPack {id:'B0007'}), (a)-[:MATCHES {rank:1}]->(:FailureMode)-[:VIOLATES]->(:SafetyGoal)-[:REFINED_INTO*1..4]->(:Requirement)-[:VERIFIED_BY]->(t:TestCase)
+    RETURN DISTINCT t.id AS id
+  gold_answer:
+  - tests/bms/test_cell_monitor.py::test_exactly_at_limit_is_not_overvoltage
+  - tests/bms/test_cell_monitor.py::test_flat_signal_at_rest_is_not_frozen
+  - tests/bms/test_cell_monitor.py::test_frozen_channel_under_load_is_flagged
+  - tests/bms/test_cell_monitor.py::test_moving_channel_is_not_frozen
+  - tests/bms/test_cell_monitor.py::test_normal_voltage_is_not_open_wire
+  - tests/bms/test_cell_monitor.py::test_open_wire_values_are_flagged[0.0]
+  - tests/bms/test_cell_monitor.py::test_open_wire_values_are_flagged[0.3]
+  - tests/bms/test_cell_monitor.py::test_open_wire_values_are_flagged[5.2]
+  - tests/bms/test_cell_monitor.py::test_overvoltage_detected_within_100ms
+  - tests/bms/test_cell_monitor.py::test_single_noisy_sample_is_not_overvoltage
+  - tests/bms/test_current_soc_misc.py::test_capacity_updates_only_beyond_3pct
+  - tests/bms/test_current_soc_misc.py::test_contactor_opens_within_200ms
+  - tests/bms/test_current_soc_misc.py::test_hot_cell_is_not_balanced
+  - tests/bms/test_current_soc_misc.py::test_offset_flagged_at_rest
+  - tests/bms/test_current_soc_misc.py::test_overcurrent_flagged_after_50ms
+  - tests/bms/test_current_soc_misc.py::test_short_spike_is_ignored
+  - tests/bms/test_current_soc_misc.py::test_soc_error_below_5pct_over_discharge
+  - tests/bms/test_current_soc_misc.py::test_soc_ocv_plausibility
+  - tests/bms/test_fault_manager.py::test_fault_is_latched_while_condition_persists
+  - tests/bms/test_fault_manager.py::test_fault_stays_latched_after_condition_clears
+  - tests/bms/test_fault_manager.py::test_service_reset_clears_latch
+  - tests/bms/test_temperature.py::test_adjacent_sensor_much_colder_is_flagged
+  - tests/bms/test_temperature.py::test_adjacent_sensor_much_warmer_is_flagged
+  - tests/bms/test_temperature.py::test_cooling_requested_above_40c
+  - tests/bms/test_temperature.py::test_derate_above_55c
+  - tests/bms/test_temperature.py::test_open_contactors_above_65c
+  - tests/bms/test_temperature.py::test_small_difference_is_plausible
+  paraphrase_of: null
+- id: Q59
+  category: closed_loop
+  hops: 3
+  kind: ids
+  question: Which failure modes are the best match of at least 3 anomalies?
+  gold_cypher: MATCH (:Anomaly)-[m:MATCHES {rank:1}]->(f:FailureMode) WITH f, count(*) AS n WHERE n>=3 RETURN f.id AS id
+  gold_answer:
+  - FM-02
+  - FM-04
+  - FM-06
+  - FM-11
+  - FM-17
+  paraphrase_of: null
+- id: Q60
+  category: closed_loop
+  hops: 3
+  kind: ids
+  question: Which packs have an anomaly whose best match is the failure mode FM-16?
+  gold_cypher: MATCH (a:Anomaly)-[:MATCHES {rank:1}]->(:FailureMode {id:'FM-16'}), (a)-[:IN_PACK]->(p:BatteryPack) RETURN DISTINCT p.id AS id
+  gold_answer:
+  - B0007
+  paraphrase_of: null
+- id: Q61
+  category: closed_loop
+  hops: 2
+  kind: ids
+  question: Which anomalies have a maintenance action?
+  gold_cypher: MATCH (:MaintenanceAction)-[:RESOLVED]->(a:Anomaly) RETURN a.id AS id
+  gold_answer:
+  - ANM-006
+  - ANM-008
+  - ANM-010
+  - ANM-012
+  - ANM-018
+  - ANM-024
+  - ANM-026
+  - ANM-028
+  - ANM-032
+  - ANM-034
+  - ANM-040
+  - ANM-042
+  - ANM-046
+  - ANM-052
+  - ANM-064
+  - ANM-072
+  - ANM-074
+  - ANM-076
+  - ANM-078
+  - ANM-084
+  paraphrase_of: null
+- id: Q62
+  category: rationale
+  hops: 1
+  kind: text
+  question: Why is the overvoltage limit 4.25 V and why does detection use a debounce of 3 samples?
+  gold_cypher: MATCH (q:Requirement {id:'REQ-004'}) RETURN q.rationale AS value
+  gold_answer: 4.25 V is the upper limit of the cell datasheet plus a small margin. The 100 ms budget leaves time for the contactor action inside the 300 ms fault tolerant time. Three samples reject single-sample
+    noise.
+  paraphrase_of: null
+- id: Q63
+  category: rationale
+  hops: 1
+  kind: text
+  question: Why must the fault manager latch safety faults until a service reset?
+  gold_cypher: MATCH (q:Requirement {id:'REQ-009'}) RETURN q.rationale AS value
+  gold_answer: An intermittent fault, such as a loose sense wire, must not let the vehicle return to normal operation.
+  paraphrase_of: null
+- id: Q64
+  category: rationale
+  hops: 1
+  kind: text
+  question: Why is the sustained overcurrent threshold 300 A?
+  gold_cypher: MATCH (q:Requirement {id:'REQ-014'}) RETURN q.rationale AS value
+  gold_answer: 300 A is 1.5 times the maximum continuous rating of the pack. 50 ms rejects switching noise.
+  paraphrase_of: null
+- id: Q65
+  category: rationale
+  hops: 1
+  kind: text
+  question: Why does the BMS check the current sensor offset while the contactors are open?
+  gold_cypher: MATCH (q:Requirement {id:'REQ-017'}) RETURN q.rationale AS value
+  gold_answer: With open contactors the true current is zero, so any reading is offset error.
+  paraphrase_of: null
+- id: Q66
+  category: rationale
+  hops: 1
+  kind: text
+  question: Why is a 10 K difference between adjacent temperature sensors treated as implausible?
+  gold_cypher: MATCH (q:Requirement {id:'REQ-022'}) RETURN q.rationale AS value
+  gold_answer: Adjacent sensors share a thermal path, so a large difference means one of them is wrong.
+  paraphrase_of: null
+- id: Q67
+  category: rationale
+  hops: 1
+  kind: text
+  question: Why is balancing disabled above 45 degC?
+  gold_cypher: MATCH (q:Requirement {id:'REQ-026'}) RETURN q.rationale AS value
+  gold_answer: Balancing resistors dissipate heat directly in the pack.
+  paraphrase_of: null
+- id: Q68
+  category: rationale
+  hops: 1
+  kind: text
+  question: Why is the SOC error limit 5 percent?
+  gold_cypher: MATCH (q:Requirement {id:'REQ-029'}) RETURN q.rationale AS value
+  gold_answer: 5 % is a common target for coulomb counting with periodic correction.
+  paraphrase_of: null
+- id: Q69
+  category: rationale
+  hops: 1
+  kind: text
+  question: Why does the BMS check the voltage across a contactor after opening it?
+  gold_cypher: MATCH (q:Requirement {id:'REQ-011'}) RETURN q.rationale AS value
+  gold_answer: A welded contactor cannot open. The voltage across the open contactor is the only direct evidence.
+  paraphrase_of: null
+- id: Q70
+  category: rationale
+  hops: 1
+  kind: text
+  question: Why must the contactors open within 200 ms after an overvoltage fault?
+  gold_cypher: MATCH (q:Requirement {id:'REQ-008'}) RETURN q.rationale AS value
+  gold_answer: Detection takes at most 100 ms, so the 200 ms action budget keeps the total below the 300 ms fault tolerant time.
+  paraphrase_of: null
+- id: Q71
+  category: rationale
+  hops: 1
+  kind: text
+  question: Why is the SOC compared with the open-circuit voltage at rest?
+  gold_cypher: MATCH (q:Requirement {id:'REQ-031'}) RETURN q.rationale AS value
+  gold_answer: At rest the open-circuit voltage gives an independent SOC estimate.
+  paraphrase_of: null
+- id: P01
+  category: coverage
+  hops: 1
+  kind: ids
+  question: List the failure modes that are not covered by any detection measure.
+  gold_cypher: MATCH (f:FailureMode) WHERE NOT EXISTS { (:DetectionMeasure)-[:MITIGATES]->(f) } RETURN f.id AS id
+  gold_answer: *id001
+  paraphrase_of: Q13
+- id: P02
+  category: coverage
+  hops: 2
+  kind: ids
+  question: What tests are red in the most recent run?
+  gold_cypher: MATCH (t:TestCase)-[:HAS_RUN]->(r:TestRun {latest:true, status:'failed'}) RETURN t.id AS id
+  gold_answer: *id002
+  paraphrase_of: Q16
+- id: P03
+  category: fmea
+  hops: 1
+  kind: ids
+  question: Show me the five riskiest failure modes ranked by risk priority number.
+  gold_cypher: MATCH (f:FailureMode) RETURN f.id AS id ORDER BY f.rpn DESC, f.id LIMIT 5
+  gold_answer: *id003
+  paraphrase_of: Q40
+- id: P04
+  category: impact
+  hops: 2
+  kind: ids
+  question: Which FMEA entries can lead to a violation of SG-2?
+  gold_cypher: MATCH (f:FailureMode)-[:VIOLATES]->(:SafetyGoal {id:'SG-2'}) RETURN f.id AS id
+  gold_answer: *id004
+  paraphrase_of: Q30
+- id: P05
+  category: impact
+  hops: 2
+  kind: ids
+  question: If the current sensor fails, which safety goals are in danger?
+  gold_cypher: MATCH (:Component {id:'CMP-CURR'})-[:HAS_FAILURE_MODE]->(:FailureMode)-[:VIOLATES]->(g:SafetyGoal) RETURN DISTINCT g.id AS id
+  gold_answer: *id005
+  paraphrase_of: Q26
+- id: P06
+  category: coverage
+  hops: 1
+  kind: ids
+  question: Which software requirements have no code behind them?
+  gold_cypher: MATCH (q:Requirement) WHERE q.type IN ['SWR','TSR'] AND NOT EXISTS { (q)-[:IMPLEMENTED_IN]->(:CodeModule) } RETURN q.id AS id
+  gold_answer: *id006
+  paraphrase_of: Q18
+- id: P07
+  category: lookup
+  hops: 0
+  kind: text
+  question: Give me the text of REQ-004.
+  gold_cypher: MATCH (q:Requirement {id:'REQ-004'}) RETURN q.text AS value
+  gold_answer: The BMS shall detect any cell voltage above 4.25 V within 100 ms, using a debounce of 3 consecutive samples at a 10 ms sample period.
+  paraphrase_of: Q01
+- id: P08
+  category: fmea
+  hops: 1
+  kind: ids
+  question: Which failure modes need high priority action?
+  gold_cypher: MATCH (f:FailureMode {ap:'H'}) RETURN f.id AS id
+  gold_answer: *id007
+  paraphrase_of: Q41
+- id: P09
+  category: coverage
+  hops: 2
+  kind: ids
+  question: What test cases are linked to REQ-009?
+  gold_cypher: MATCH (:Requirement {id:'REQ-009'})-[:VERIFIED_BY]->(t:TestCase) RETURN t.id AS id
+  gold_answer: *id008
+  paraphrase_of: Q20
+- id: P10
+  category: fmea
+  hops: 1
+  kind: ids
+  question: What can go wrong in the analog front end CMP-AFE?
+  gold_cypher: MATCH (:Component {id:'CMP-AFE'})-[:HAS_FAILURE_MODE]->(f:FailureMode) RETURN f.id AS id
+  gold_answer: *id009
+  paraphrase_of: Q42
+- id: P11
+  category: impact
+  hops: 4
+  kind: ids
+  question: What tests protect safety goal SG-1 through its requirements?
+  gold_cypher: MATCH (:SafetyGoal {id:'SG-1'})-[:REFINED_INTO*1..4]->(q:Requirement)-[:VERIFIED_BY]->(t:TestCase) RETURN DISTINCT t.id AS id
+  gold_answer: *id010
+  paraphrase_of: Q33
+- id: P12
+  category: rationale
+  hops: 1
+  kind: text
+  question: What is the reason for inhibiting balancing on hot cells?
+  gold_cypher: MATCH (q:Requirement {id:'REQ-026'}) RETURN q.rationale AS value
+  gold_answer: Balancing resistors dissipate heat directly in the pack.
+  paraphrase_of: Q67
+- id: P13
+  category: closed_loop
+  hops: 1
+  kind: value
+  question: How many anomalies does pack B0006 have?
+  gold_cypher: MATCH (a:Anomaly)-[:IN_PACK]->(:BatteryPack {id:'B0006'}) RETURN count(a) AS value
+  gold_answer: 19
+  paraphrase_of: Q52
+- id: P14
+  category: coverage
+  hops: 1
+  kind: ids
+  question: Which important requirements (ASIL B and above) are missing a test case?
+  gold_cypher: MATCH (q:Requirement) WHERE q.asil IN ['B','C','D'] AND q.verification='sim_test' AND NOT EXISTS { (q)-[:VERIFIED_BY]->(:TestCase) } RETURN q.id AS id
+  gold_answer: *id011
+  paraphrase_of: Q14
+- id: P15
+  category: closed_loop
+  hops: 2
+  kind: ids
+  question: List anomalies that showed up on the current sensor.
+  gold_cypher: MATCH (a:Anomaly)-[:OBSERVED_ON]->(:Sensor {id:'SEN-I'}) RETURN a.id AS id
+  gold_answer: *id012
+  paraphrase_of: Q55

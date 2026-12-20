@@ -1,0 +1,177 @@
+{
+  "data_source": "nasa",
+  "n_cycles_injected": 48,
+  "n_flagged": 87,
+  "n_flagged_injected": 40,
+  "n_flagged_natural": 47,
+  "detection_recall": 0.8333333333333334,
+  "detection_precision_vs_injected": 0.45977011494252873,
+  "rule_precision_at_1": 0.75,
+  "rule_precision_at_3": 0.925,
+  "llm_precision_at_1": null,
+  "llm_precision_at_3": null,
+  "llm_note": "not run: LLM_PROVIDER is fake",
+  "confusion_matrix_top1": {
+    "FM-02": {
+      "FM-02": 3,
+      "FM-04": 0,
+      "FM-06": 0,
+      "FM-11": 0,
+      "FM-16": 0,
+      "FM-17": 0
+    },
+    "FM-04": {
+      "FM-02": 0,
+      "FM-04": 7,
+      "FM-06": 0,
+      "FM-11": 0,
+      "FM-16": 0,
+      "FM-17": 0
+    },
+    "FM-06": {
+      "FM-02": 0,
+      "FM-04": 0,
+      "FM-06": 6,
+      "FM-11": 0,
+      "FM-16": 0,
+      "FM-17": 0
+    },
+    "FM-11": {
+      "FM-02": 0,
+      "FM-04": 0,
+      "FM-06": 0,
+      "FM-11": 8,
+      "FM-16": 0,
+      "FM-17": 0
+    },
+    "FM-16": {
+      "FM-02": 0,
+      "FM-04": 0,
+      "FM-06": 0,
+      "FM-11": 7,
+      "FM-16": 1,
+      "FM-17": 0
+    },
+    "FM-17": {
+      "FM-02": 0,
+      "FM-04": 0,
+      "FM-06": 3,
+      "FM-11": 0,
+      "FM-16": 0,
+      "FM-17": 5
+    }
+  },
+  "per_fault_type": {
+    "capacity_drop": {
+      "n": 8,
+      "top1_correct": 5
+    },
+    "current_offset": {
+      "n": 6,
+      "top1_correct": 6
+    },
+    "temp_low": {
+      "n": 7,
+      "top1_correct": 7
+    },
+    "temp_spike_pump": {
+      "n": 8,
+      "top1_correct": 8
+    },
+    "temp_spike_short": {
+      "n": 8,
+      "top1_correct": 1
+    },
+    "voltage_offset": {
+      "n": 3,
+      "top1_correct": 3
+    }
+  },
+  "note": "Faults are injected into real cycles by a script. Matching is evaluated on those.",
+  "dev_note": "Top-level keys are the dev run (seed 7), used to choose the detector variant.",
+  "test": {
+    "data_source": "nasa",
+    "n_cycles_injected": 48,
+    "n_flagged": 84,
+    "n_flagged_injected": 41,
+    "n_flagged_natural": 43,
+    "detection_recall": 0.8541666666666666,
+    "detection_precision_vs_injected": 0.4880952380952381,
+    "rule_precision_at_1": 0.7073170731707317,
+    "rule_precision_at_3": 0.8780487804878049,
+    "llm_precision_at_1": null,
+    "llm_precision_at_3": null,
+    "llm_note": "not run: LLM_PROVIDER is fake",
+    "confusion_matrix_top1": {
+      "FM-02": {
+        "FM-02": 5,
+        "FM-04": 0,
+        "FM-06": 0,
+        "FM-11": 0,
+        "FM-17": 0
+      },
+      "FM-04": {
+        "FM-02": 0,
+        "FM-04": 6,
+        "FM-06": 0,
+        "FM-11": 0,
+        "FM-17": 0
+      },
+      "FM-06": {
+        "FM-02": 0,
+        "FM-04": 0,
+        "FM-06": 6,
+        "FM-11": 0,
+        "FM-17": 0
+      },
+      "FM-11": {
+        "FM-02": 0,
+        "FM-04": 0,
+        "FM-06": 1,
+        "FM-11": 7,
+        "FM-17": 0
+      },
+      "FM-16": {
+        "FM-02": 0,
+        "FM-04": 0,
+        "FM-06": 1,
+        "FM-11": 7,
+        "FM-17": 0
+      },
+      "FM-17": {
+        "FM-02": 0,
+        "FM-04": 1,
+        "FM-06": 2,
+        "FM-11": 0,
+        "FM-17": 5
+      }
+    },
+    "per_fault_type": {
+      "capacity_drop": {
+        "n": 8,
+        "top1_correct": 5
+      },
+      "current_offset": {
+        "n": 6,
+        "top1_correct": 6
+      },
+      "temp_low": {
+        "n": 6,
+        "top1_correct": 6
+      },
+      "temp_spike_pump": {
+        "n": 8,
+        "top1_correct": 7
+      },
+      "temp_spike_short": {
+        "n": 8,
+        "top1_correct": 0
+      },
+      "voltage_offset": {
+        "n": 5,
+        "top1_correct": 5
+      }
+    },
+    "note": "Held-out run, seed 2024. Not used for tuning."
+  }
+}

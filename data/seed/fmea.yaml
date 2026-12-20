@@ -1,0 +1,227 @@
+# Synthetic FMEA. Ratings are illustrative, scale 1 to 10.
+failure_modes:
+  - id: FM-01
+    name: Cell voltage reading stuck at last value
+    component: CMP-AFE
+    severity: 9
+    occurrence: 3
+    detection: 4
+    violates: [SG-1]
+    causes: [ADC freeze, Communication stall between AFE and controller]
+    effects:
+      - {description: Overvoltage is not seen by the BMS, level: system}
+      - {description: Cell is overcharged without a protective reaction, level: vehicle}
+  - id: FM-02
+    name: Cell voltage offset drift
+    component: CMP-AFE
+    severity: 8
+    occurrence: 4
+    detection: 5
+    violates: [SG-1]
+    causes: [Reference voltage drift, Component aging]
+    effects:
+      - {description: Measured voltage is lower than the true cell voltage, level: local}
+      - {description: Charge is not stopped at the true limit, level: system}
+  - id: FM-03
+    name: Open wire on cell sense line
+    component: CMP-AFE
+    severity: 8
+    occurrence: 3
+    detection: 3
+    violates: [SG-1]
+    causes: [Connector fatigue, Vibration crack in harness]
+    effects:
+      - {description: Channel reads zero or rail value, level: local}
+      - {description: Neighbour cell voltage is misreported, level: system}
+  - id: FM-04
+    name: Temperature sensor reads too low
+    component: CMP-TEMP
+    severity: 8
+    occurrence: 4
+    detection: 6
+    violates: [SG-3]
+    causes: [NTC drift, Poor thermal contact]
+    effects:
+      - {description: Hot spot is not detected, level: system}
+      - {description: Derating starts too late, level: vehicle}
+  - id: FM-05
+    name: Temperature sensor open circuit
+    component: CMP-TEMP
+    severity: 7
+    occurrence: 3
+    detection: 3
+    violates: [SG-3]
+    causes: [Broken wire, Connector corrosion]
+    effects:
+      - {description: Channel reads an out-of-range value, level: local}
+      - {description: Thermal protection loses one measurement point, level: system}
+  - id: FM-06
+    name: Current sensor offset
+    component: CMP-CURR
+    severity: 7
+    occurrence: 5
+    detection: 5
+    violates: [SG-2, SG-4]
+    causes: [Shunt amplifier drift, Temperature dependent offset]
+    effects:
+      - {description: Overcurrent threshold is applied to a wrong value, level: system}
+      - {description: Coulomb counting integrates the offset, level: system}
+  - id: FM-07
+    name: Current sensor saturation
+    component: CMP-CURR
+    severity: 9
+    occurrence: 2
+    detection: 4
+    violates: [SG-2]
+    causes: [Current above measurement range]
+    effects:
+      - {description: Short circuit current is under-reported, level: system}
+  - id: FM-08
+    name: Contactor welded closed
+    component: CMP-CONT
+    severity: 10
+    occurrence: 2
+    detection: 4
+    violates: [SG-1, SG-2]
+    causes: [Arcing during opening under load, Contact wear]
+    effects:
+      - {description: Pack cannot be disconnected, level: vehicle}
+      - {description: Safe state is not reachable, level: vehicle}
+  - id: FM-09
+    name: Contactor fails to close
+    component: CMP-CONT
+    severity: 4
+    occurrence: 4
+    detection: 3
+    violates: []
+    causes: [Coil failure, Driver supply loss]
+    effects:
+      - {description: Vehicle cannot start, level: vehicle}
+  - id: FM-10
+    name: Balancing switch stuck on
+    component: CMP-BAL
+    severity: 6
+    occurrence: 3
+    detection: 8
+    violates: [SG-3]
+    causes: [MOSFET short]
+    effects:
+      - {description: One cell is discharged continuously and its resistor heats up, level: local}
+      - {description: Local hot spot near the cell, level: system}
+  - id: FM-11
+    name: Coolant pump failure
+    component: CMP-COOL
+    severity: 7
+    occurrence: 4
+    detection: 4
+    violates: [SG-3]
+    causes: [Pump motor fault, Blocked coolant line]
+    effects:
+      - {description: Pack temperature rises faster than normal, level: system}
+  - id: FM-12
+    name: SOC drift from coulomb counting error
+    component: CMP-SOC
+    severity: 5
+    occurrence: 6
+    detection: 5
+    violates: [SG-4]
+    causes: [Integration error, Current sensor offset]
+    effects:
+      - {description: Displayed range is wrong, level: vehicle}
+  - id: FM-13
+    name: Capacity fade not reflected in SOC
+    component: CMP-SOC
+    severity: 5
+    occurrence: 6
+    detection: 4
+    violates: [SG-4]
+    causes: [Stale capacity parameter]
+    effects:
+      - {description: SOC is too high late in life, level: vehicle}
+  - id: FM-14
+    name: Fault not latched
+    component: CMP-FM
+    severity: 9
+    occurrence: 3
+    detection: 5
+    violates: [SG-1, SG-2, SG-3]
+    causes: [Software defect in latch logic]
+    effects:
+      - {description: Intermittent fault is forgotten and contactors close again, level: vehicle}
+  - id: FM-15
+    name: CAN message loss
+    component: CMP-COM
+    severity: 5
+    occurrence: 4
+    detection: 3
+    violates: [SG-4]
+    causes: [Bus-off, Wiring fault]
+    effects:
+      - {description: Vehicle does not receive power limits, level: vehicle}
+  - id: FM-16
+    name: Internal cell short (latent)
+    component: CMP-CELL
+    severity: 10
+    occurrence: 2
+    detection: 9
+    violates: [SG-2, SG-3]
+    causes: [Manufacturing defect, Lithium dendrites]
+    effects:
+      - {description: Local self-heating inside the cell, level: local}
+      - {description: Thermal event with propagation to neighbour cells, level: vehicle}
+  - id: FM-17
+    name: Accelerated cell degradation
+    component: CMP-CELL
+    severity: 6
+    occurrence: 5
+    detection: 5
+    violates: [SG-3, SG-4]
+    causes: [High temperature cycling, Deep discharge]
+    effects:
+      - {description: Capacity and power drop faster than planned, level: system}
+  - id: FM-18
+    name: Voltage reference fault in AFE
+    component: CMP-AFE
+    severity: 8
+    occurrence: 2
+    detection: 4
+    violates: [SG-1]
+    causes: [Reference IC failure]
+    effects:
+      - {description: All cell readings are scaled wrongly, level: system}
+  - id: FM-19
+    name: Current sensor reads zero
+    component: CMP-CURR
+    severity: 9
+    occurrence: 2
+    detection: 4
+    violates: [SG-2]
+    causes: [Amplifier supply loss, Open shunt sense line]
+    effects:
+      - {description: Overcurrent is not seen, level: vehicle}
+  - id: FM-20
+    name: CAN message corruption
+    component: CMP-COM
+    severity: 5
+    occurrence: 3
+    detection: 4
+    violates: [SG-4]
+    causes: [EMI on the bus]
+    effects:
+      - {description: Wrong status values reach the vehicle, level: vehicle}
+
+detection_measures:
+  - {id: DM-01, name: Redundant voltage measurement, type: redundancy, diagnostic_coverage: 0.99, mitigates: [FM-01, FM-02, FM-18], specified_by: [REQ-002]}
+  - {id: DM-02, name: Open-wire diagnostic, type: diagnostic, diagnostic_coverage: 0.9, mitigates: [FM-03], specified_by: [REQ-007]}
+  - {id: DM-03, name: Frozen value monitor, type: plausibility, diagnostic_coverage: 0.9, mitigates: [FM-01], specified_by: [REQ-006]}
+  - {id: DM-04, name: Temperature plausibility check, type: plausibility, diagnostic_coverage: 0.9, mitigates: [FM-04], specified_by: [REQ-022]}
+  - {id: DM-05, name: NTC range check, type: diagnostic, diagnostic_coverage: 0.99, mitigates: [FM-05], specified_by: [REQ-023]}
+  - {id: DM-06, name: Current offset calibration at rest, type: diagnostic, diagnostic_coverage: 0.9, mitigates: [FM-06, FM-12], specified_by: [REQ-017]}
+  - {id: DM-07, name: Overcurrent threshold monitor, type: diagnostic, diagnostic_coverage: 0.9, mitigates: [FM-07, FM-19], specified_by: [REQ-014]}
+  - {id: DM-08, name: Contactor weld check, type: diagnostic, diagnostic_coverage: 0.9, mitigates: [FM-08], specified_by: [REQ-011]}
+  - {id: DM-09, name: Fault manager watchdog, type: diagnostic, diagnostic_coverage: 0.9, mitigates: [FM-14], specified_by: [REQ-009]}
+  - {id: DM-10, name: CAN timeout monitoring, type: diagnostic, diagnostic_coverage: 0.9, mitigates: [FM-15, FM-20], specified_by: [REQ-032]}
+  - {id: DM-11, name: Capacity re-estimation, type: diagnostic, diagnostic_coverage: 0.6, mitigates: [FM-13, FM-17], specified_by: [REQ-030]}
+  - {id: DM-12, name: SOC versus open-circuit voltage check, type: plausibility, diagnostic_coverage: 0.7, mitigates: [FM-12], specified_by: [REQ-031]}
+  - {id: DM-13, name: Pump flow and temperature trend monitor, type: plausibility, diagnostic_coverage: 0.7, mitigates: [FM-11], specified_by: [REQ-025]}
+  - {id: DM-14, name: Contactor coil feedback, type: diagnostic, diagnostic_coverage: 0.9, mitigates: [FM-09], specified_by: [REQ-010]}

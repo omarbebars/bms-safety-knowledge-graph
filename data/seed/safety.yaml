@@ -1,0 +1,85 @@
+# Synthetic, illustrative safety goals and hazards. Structure follows the general ISO 26262
+# concept (hazard analysis -> safety goal). No text is taken from the standard.
+hazards:
+  - id: HZ-1
+    description: Cell is overcharged during DC fast charging and vents or ignites.
+    situation: Vehicle parked, DC fast charging at a public station.
+    severity: 3
+    exposure: 3
+    controllability: 3
+    safety_goal: SG-1
+  - id: HZ-2
+    description: Overcharged cell during regenerative braking at high SOC on a long descent.
+    situation: Mountain descent with full battery, regeneration active.
+    severity: 3
+    exposure: 3
+    controllability: 2
+    safety_goal: SG-1
+  - id: HZ-3
+    description: External short or harness fault drives very high current through the pack.
+    situation: Driving after a collision or with a damaged high-voltage harness.
+    severity: 3
+    exposure: 3
+    controllability: 3
+    safety_goal: SG-2
+  - id: HZ-4
+    description: Sustained overcurrent heats busbars and cells beyond limits.
+    situation: Repeated full-power acceleration with a degraded cooling system.
+    severity: 3
+    exposure: 4
+    controllability: 2
+    safety_goal: SG-2
+  - id: HZ-5
+    description: Cell overtemperature leads to accelerated aging or thermal event.
+    situation: High ambient temperature, fast charging, cooling loop degraded.
+    severity: 3
+    exposure: 2
+    controllability: 3
+    safety_goal: SG-3
+  - id: HZ-6
+    description: Undetected hot spot because a temperature sensor reports a value that is too low.
+    situation: Normal driving with one failed NTC channel.
+    severity: 3
+    exposure: 3
+    controllability: 2
+    safety_goal: SG-3
+  - id: HZ-7
+    description: Driver is told there is more range than is available and the vehicle loses propulsion.
+    situation: Highway driving with a wrong state-of-charge display.
+    severity: 2
+    exposure: 4
+    controllability: 2
+    safety_goal: SG-4
+  - id: HZ-8
+    description: Sudden power limit without warning because SOC jumps after a sensor fault.
+    situation: Overtaking on a rural road.
+    severity: 2
+    exposure: 3
+    controllability: 2
+    safety_goal: SG-4
+
+safety_goals:
+  - id: SG-1
+    title: Prevent thermal runaway caused by cell overcharge
+    asil: C
+    safe_state: Open main contactors
+    ftti_ms: 300
+    rationale: Overcharge above the upper cell voltage limit can cause lithium plating and gas generation. The fault tolerant time interval is bounded by how fast a cell can move from the limit to a hazardous voltage at maximum charge current.
+  - id: SG-2
+    title: Prevent thermal runaway caused by overcurrent or external short
+    asil: C
+    safe_state: Open main contactors
+    ftti_ms: 100
+    rationale: A hard short can reach several times the rated current. Heating grows with the square of current, so the time to react is very short.
+  - id: SG-3
+    title: Prevent cell damage and thermal events caused by overtemperature
+    asil: B
+    safe_state: Derate power, then open contactors
+    ftti_ms: 5000
+    rationale: Cell temperature changes slowly compared with electrical faults, so a staged reaction (derate first, open later) is acceptable.
+  - id: SG-4
+    title: Prevent unexpected loss of propulsion due to wrong state-of-charge reporting
+    asil: A
+    safe_state: Warn driver and limit power
+    ftti_ms: 10000
+    rationale: A wrong SOC is a nuisance and a mild safety risk. The driver can still react, so the safe state is a warning plus a power limit.

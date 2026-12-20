@@ -1,0 +1,354 @@
+# Synthetic requirements. 'refines' lists the parent safety goal or requirement ids.
+requirements:
+- id: REQ-001
+  type: FSR
+  asil: C
+  status: draft
+  title: Detect cell overvoltage
+  text: The BMS shall detect any cell voltage above the upper limit and bring the pack to the safe state.
+  rationale: Overvoltage is the direct precursor of the overcharge hazard, so detection must be independent of the charger.
+  refines: [SG-1]
+  allocated_to: [CMP-FM]
+  implemented_in: []
+  verification: analysis
+- id: REQ-002
+  type: FSR
+  asil: C
+  status: draft
+  title: Detect loss of cell voltage measurement
+  text: The BMS shall detect a cell voltage measurement that is frozen, open or implausible.
+  rationale: A frozen or open measurement hides a real overvoltage, so the loss of measurement must itself be a detected fault.
+  refines: [SG-1]
+  allocated_to: [CMP-AFE]
+  implemented_in: []
+  verification: analysis
+- id: REQ-003
+  type: FSR
+  asil: C
+  status: draft
+  title: Reach the safe state on confirmed fault
+  text: The BMS shall open the main contactors when a confirmed fault that requires the safe state is active.
+  rationale: Opening the contactors is the only action that stops current flow for both the overcharge and the overcurrent goal.
+  refines: [SG-1, SG-2]
+  allocated_to: [CMP-FM, CMP-CONT]
+  implemented_in: []
+  verification: analysis
+- id: REQ-004
+  type: SWR
+  asil: C
+  status: draft
+  title: Overvoltage detection with debounce
+  text: The BMS shall detect any cell voltage above 4.25 V within 100 ms, using a debounce of 3 consecutive samples at a 10 ms sample period.
+  rationale: 4.25 V is the upper limit of the cell datasheet plus a small margin. The 100 ms budget leaves time for the contactor action inside the 300 ms fault tolerant time. Three samples reject single-sample noise.
+  refines: [REQ-001]
+  allocated_to: [CMP-FM]
+  implemented_in: [src/bdt/bms_sim/cell_monitor.py]
+  verification: sim_test
+- id: REQ-005
+  type: HWR
+  asil: C
+  status: draft
+  title: Cell voltage measurement accuracy
+  text: The cell voltage monitor shall measure each cell with an error below 5 mV between 0 and 60 degC.
+  rationale: The accuracy must be a small fraction of the margin between the normal maximum 4.20 V and the limit 4.25 V.
+  refines: [REQ-001]
+  allocated_to: [CMP-AFE]
+  implemented_in: []
+  verification: hw_test
+- id: REQ-006
+  type: SWR
+  asil: C
+  status: draft
+  title: Frozen cell voltage detection
+  text: The BMS shall flag a cell voltage channel as frozen when its value changes by less than 0.1 mV for 2 s while the absolute pack current is above 5 A.
+  rationale: Under load a live cell voltage always moves. A flat signal under load means the channel is stuck.
+  refines: [REQ-002]
+  allocated_to: [CMP-FM]
+  implemented_in: [src/bdt/bms_sim/cell_monitor.py]
+  verification: sim_test
+- id: REQ-007
+  type: SWR
+  asil: C
+  status: draft
+  title: Open sense wire detection
+  text: The BMS shall flag a cell voltage channel as open when the reading is below 0.5 V or above 5.0 V, within 100 ms.
+  rationale: An open sense line reads near zero or at the rail, both far outside the physical range of a Li-ion cell.
+  refines: [REQ-002]
+  allocated_to: [CMP-FM]
+  implemented_in: [src/bdt/bms_sim/cell_monitor.py]
+  verification: sim_test
+- id: REQ-008
+  type: TSR
+  asil: C
+  status: draft
+  title: Contactor opening time after overvoltage
+  text: The BMS shall open the main contactors within 200 ms after a confirmed overvoltage fault.
+  rationale: Detection takes at most 100 ms, so the 200 ms action budget keeps the total below the 300 ms fault tolerant time.
+  refines: [REQ-003]
+  allocated_to: [CMP-CONT]
+  implemented_in: [src/bdt/bms_sim/contactor.py]
+  verification: sim_test
+- id: REQ-009
+  type: SWR
+  asil: C
+  status: draft
+  title: Fault latching
+  text: The fault manager shall latch every safety fault until a service reset, even if the fault condition disappears.
+  rationale: An intermittent fault, such as a loose sense wire, must not let the vehicle return to normal operation.
+  refines: [REQ-003]
+  allocated_to: [CMP-FM]
+  implemented_in: [src/bdt/bms_sim/fault_manager.py]
+  verification: sim_test
+- id: REQ-010
+  type: HWR
+  asil: C
+  status: draft
+  title: Dual-channel contactor drive
+  text: The contactor driver shall use independent high-side and low-side switches so that a single switch failure cannot hold a contactor closed.
+  rationale: Single point faults in the driver would otherwise defeat the safe state.
+  refines: [REQ-003]
+  allocated_to: [CMP-CONT]
+  implemented_in: []
+  verification: analysis
+- id: REQ-011
+  type: SWR
+  asil: C
+  status: draft
+  title: Contactor weld detection
+  text: After a commanded opening, the BMS shall flag a welded contactor if the voltage across it stays below 20 V while the pack voltage is above 100 V.
+  rationale: A welded contactor cannot open. The voltage across the open contactor is the only direct evidence.
+  refines: [REQ-003]
+  allocated_to: [CMP-CONT]
+  implemented_in: [src/bdt/bms_sim/contactor.py]
+  verification: sim_test
+- id: REQ-012
+  type: FSR
+  asil: C
+  status: draft
+  title: Detect overcurrent and short circuit
+  text: The BMS shall detect pack current above the permitted time-current limits and bring the pack to the safe state.
+  rationale: Both a hard short and a slow overload must be covered by different thresholds.
+  refines: [SG-2]
+  allocated_to: [CMP-CURR]
+  implemented_in: []
+  verification: analysis
+- id: REQ-013
+  type: FSR
+  asil: C
+  status: draft
+  title: Detect current sensor errors
+  text: The BMS shall detect a current measurement error that could hide an overcurrent.
+  rationale: If the current sensor is wrong, every overcurrent decision is wrong.
+  refines: [SG-2]
+  allocated_to: [CMP-CURR]
+  implemented_in: []
+  verification: analysis
+- id: REQ-014
+  type: SWR
+  asil: C
+  status: draft
+  title: Sustained overcurrent detection
+  text: The BMS shall flag an overcurrent when the absolute pack current exceeds 300 A for more than 50 ms.
+  rationale: 300 A is 1.5 times the maximum continuous rating of the pack. 50 ms rejects switching noise.
+  refines: [REQ-012]
+  allocated_to: [CMP-FM]
+  implemented_in: [src/bdt/bms_sim/current.py]
+  verification: sim_test
+- id: REQ-015
+  type: SWR
+  asil: C
+  status: draft
+  title: Short circuit detection
+  text: The BMS shall flag a short circuit when the absolute pack current exceeds 600 A for more than 10 ms.
+  rationale: A short circuit needs a faster reaction than a sustained overload.
+  refines: [REQ-012]
+  allocated_to: [CMP-FM]
+  implemented_in: [src/bdt/bms_sim/current.py]
+  verification: sim_test
+- id: REQ-016
+  type: HWR
+  asil: C
+  status: draft
+  title: Current measurement range
+  text: The shunt amplifier shall measure pack current from -800 A to +800 A without saturation.
+  rationale: The range must exceed the 600 A short circuit threshold so that the threshold can be detected.
+  refines: [REQ-012]
+  allocated_to: [CMP-CURR]
+  implemented_in: []
+  verification: hw_test
+- id: REQ-017
+  type: SWR
+  asil: C
+  status: draft
+  title: Current offset check at rest
+  text: While the main contactors are open, the BMS shall flag a current sensor offset if the absolute measured current exceeds 2 A.
+  rationale: With open contactors the true current is zero, so any reading is offset error.
+  refines: [REQ-013]
+  allocated_to: [CMP-FM]
+  implemented_in: [src/bdt/bms_sim/current.py]
+  verification: sim_test
+- id: REQ-018
+  type: FSR
+  asil: B
+  status: draft
+  title: Detect overtemperature and derate
+  text: The BMS shall detect cell overtemperature and reduce power before opening the contactors.
+  rationale: Staged reaction avoids unnecessary loss of propulsion.
+  refines: [SG-3]
+  allocated_to: [CMP-TEMP]
+  implemented_in: []
+  verification: analysis
+- id: REQ-019
+  type: FSR
+  asil: B
+  status: draft
+  title: Detect temperature sensor faults
+  text: The BMS shall detect temperature measurement faults that could hide a hot spot.
+  rationale: A sensor that reads too low is the most dangerous failure of the thermal protection.
+  refines: [SG-3]
+  allocated_to: [CMP-TEMP]
+  implemented_in: []
+  verification: analysis
+- id: REQ-020
+  type: FSR
+  asil: B
+  status: draft
+  title: Limit heat sources and control cooling
+  text: The BMS shall control cooling and shall limit internal heat sources such as balancing.
+  rationale: Lower heat input and active cooling widen the margin to the temperature limit.
+  refines: [SG-3]
+  allocated_to: [CMP-COOL]
+  implemented_in: []
+  verification: analysis
+- id: REQ-021
+  type: SWR
+  asil: B
+  status: draft
+  title: Staged overtemperature reaction
+  text: The BMS shall limit power to 50 % when the maximum cell temperature exceeds 55 degC and request opening the contactors above 65 degC.
+  rationale: 55 degC is the start of accelerated aging. 65 degC is close to the onset of exothermic reactions.
+  refines: [REQ-018]
+  allocated_to: [CMP-FM]
+  implemented_in: [src/bdt/bms_sim/temperature.py]
+  verification: sim_test
+- id: REQ-022
+  type: SWR
+  asil: B
+  status: draft
+  title: Temperature plausibility check
+  text: The temperature plausibility check shall flag any two adjacent sensors differing by more than 10 K.
+  rationale: Adjacent sensors share a thermal path, so a large difference means one of them is wrong.
+  refines: [REQ-019]
+  allocated_to: [CMP-FM]
+  implemented_in: [src/bdt/bms_sim/temperature.py]
+  verification: sim_test
+- id: REQ-023
+  type: SWR
+  asil: B
+  status: draft
+  title: Open circuit detection on NTC channels
+  text: The BMS shall flag a temperature channel as faulty when the converted value is below -40 degC or above 125 degC.
+  rationale: An open or shorted NTC gives a value outside the physical range.
+  refines: [REQ-019]
+  allocated_to: [CMP-FM]
+  implemented_in: [src/bdt/bms_sim/temperature.py]
+  verification: sim_test
+- id: REQ-024
+  type: HWR
+  asil: B
+  status: draft
+  title: NTC chain with distinguishable faults
+  text: The NTC input circuit shall give readings outside the valid range for both open and shorted sensors.
+  rationale: If a fault looked like a valid temperature, the range check would not work.
+  refines: [REQ-019]
+  allocated_to: [CMP-TEMP]
+  implemented_in: []
+  verification: analysis
+- id: REQ-025
+  type: SWR
+  asil: B
+  status: draft
+  title: Cooling request
+  text: The BMS shall request the coolant pump when the maximum cell temperature exceeds 40 degC.
+  rationale: Early cooling keeps the pack away from the derating threshold.
+  refines: [REQ-020]
+  allocated_to: [CMP-COOL]
+  implemented_in: [src/bdt/bms_sim/temperature.py]
+  verification: sim_test
+- id: REQ-026
+  type: SWR
+  asil: B
+  status: draft
+  title: Balancing inhibit at high temperature
+  text: The BMS shall disable passive balancing on any cell whose temperature exceeds 45 degC.
+  rationale: Balancing resistors dissipate heat directly in the pack.
+  refines: [REQ-020]
+  allocated_to: [CMP-BAL]
+  implemented_in: [src/bdt/bms_sim/balancing.py]
+  verification: sim_test
+- id: REQ-027
+  type: FSR
+  asil: A
+  status: draft
+  title: Accurate SOC estimation
+  text: The SOC estimator shall report a state of charge close to the true value.
+  rationale: The driver relies on the SOC to plan the trip.
+  refines: [SG-4]
+  allocated_to: [CMP-SOC]
+  implemented_in: []
+  verification: analysis
+- id: REQ-028
+  type: FSR
+  asil: A
+  status: draft
+  title: Warn and limit power when SOC is unreliable
+  text: The BMS shall warn the driver and limit power when the SOC cannot be trusted.
+  rationale: This is the safe state of the goal.
+  refines: [SG-4]
+  allocated_to: [CMP-FM]
+  implemented_in: []
+  verification: analysis
+- id: REQ-029
+  type: SWR
+  asil: A
+  status: draft
+  title: SOC accuracy over a discharge
+  text: SOC estimation error shall stay below 5 % over a full discharge cycle.
+  rationale: 5 % is a common target for coulomb counting with periodic correction.
+  refines: [REQ-027]
+  allocated_to: [CMP-SOC]
+  implemented_in: [src/bdt/bms_sim/soc.py]
+  verification: sim_test
+- id: REQ-030
+  type: SWR
+  asil: A
+  status: draft
+  title: Capacity re-estimation
+  text: The SOC estimator shall update its capacity parameter after a full discharge when the measured capacity differs by more than 3 % from the stored value.
+  rationale: Cells lose capacity with age. A stale capacity makes the SOC drift.
+  refines: [REQ-027]
+  allocated_to: [CMP-SOC]
+  implemented_in: [src/bdt/bms_sim/soc.py]
+  verification: sim_test
+- id: REQ-031
+  type: SWR
+  asil: A
+  status: draft
+  title: SOC versus open-circuit voltage plausibility
+  text: At rest, the BMS shall flag the SOC as unreliable when it differs by more than 15 % from the SOC derived from open-circuit voltage.
+  rationale: At rest the open-circuit voltage gives an independent SOC estimate.
+  refines: [REQ-028]
+  allocated_to: [CMP-SOC]
+  implemented_in: [src/bdt/bms_sim/soc.py]
+  verification: sim_test
+- id: REQ-032
+  type: SWR
+  asil: A
+  status: draft
+  title: CAN status message timeout
+  text: The CAN interface shall flag loss of the vehicle status message after 3 missed frames at a 20 ms period.
+  rationale: A silent bus means power limits sent by the BMS may not reach the vehicle.
+  refines: [REQ-028]
+  allocated_to: [CMP-COM]
+  implemented_in: []
+  verification: sim_test
